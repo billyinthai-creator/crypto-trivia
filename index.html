@@ -1,0 +1,298 @@
+ 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto & Tech Trivia</title>
+    <!-- Telegram Web Apps Script -->
+    <script src="https://telegram.org"></script>
+    <style>
+        :root {
+            --tg-theme-bg-color: #0f172a;
+            --tg-theme-text-color: #f8fafc;
+            --tg-theme-hint-color: #94a3b8;
+            --tg-theme-button-color: #6366f1;
+            --tg-theme-button-text-color: #ffffff;
+            --tg-theme-secondary-bg-color: #1e293b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--tg-theme-bg-color);
+            color: var(--tg-theme-text-color);
+            margin: 0;
+            padding: 16px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Top Header Styling */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            margin: 0;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .score-badge {
+            background-color: var(--tg-theme-secondary-bg-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 1px solid #334155;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background-color: var(--tg-theme-secondary-bg-color);
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background-color: var(--tg-theme-button-color);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Question & Option Cards */
+        .question-card {
+            background-color: var(--tg-theme-secondary-bg-color);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            border: 1px solid #334155;
+        }
+
+        .question-text {
+            font-size: 18px;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: var(--tg-theme-secondary-bg-color);
+            color: var(--tg-theme-text-color);
+            border: 1px solid #334155;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover {
+            border-color: var(--tg-theme-button-color);
+        }
+
+        /* Results Screen */
+        .results-card {
+            display: none;
+            background-color: var(--tg-theme-secondary-bg-color);
+            padding: 30px 20px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .results-card h2 {
+            margin-top: 0;
+            font-size: 28px;
+        }
+
+        .final-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #4ade80;
+            margin: 20px 0;
+        }
+
+        /* Ad Banners & Smart Links */
+        .ad-container {
+            margin-top: auto;
+            padding-top: 20px;
+            text-align: center;
+        }
+
+        .smart-link-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 15px;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+            cursor: pointer;
+        }
+
+        .restart-btn {
+            background-color: var(--tg-theme-button-color);
+            color: var(--tg-theme-button-text-color);
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Game Screen -->
+        <div id="gameScreen">
+            <div class="header">
+                <h1 id="categoryTitle">Web3 Trivia</h1>
+                <div class="score-badge" id="scoreDisplay">Score: 0</div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <div class="question-card">
+                <p class="question-text" id="questionText">Loading question...</p>
+            </div>
+
+            <div class="options-list" id="optionsList">
+                <!-- JavaScript inserts options here -->
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="results-card">
+            <h2>Game Over!</h2>
+            <p>You completed the Web3 & Tech quiz.</p>
+            <div class="final-score" id="finalScoreText">0/0</div>
+            
+            <!-- Adsterra Smart Link placement styled as a reward button -->
+            <a href="https://yawncollaremotion.com/ewa3cm9cgu?key=e4d1e372500c6ac4d132bc50162a9f3c" target="_blank" class="smart-link-btn">🎁 Claim Your Crypto Reward!</a>
+            
+            <button class="restart-btn" onclick="restartGame()">Play Again</button>
+        </div>
+
+        <!-- Static Bottom Ad Placement -->
+        <div class="ad-container" id="bottomAd">
+            <!-- Monetag Smart Link placement styled as a daily bonus utility -->
+            <a href="https://omg10.com/4/10011412" target="_blank" class="smart-link-btn" style="background: #1e293b; border: 1px solid #334155; font-size: 13px; box-shadow: none;">🔥 Daily Free Crypto Faucet</a>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Telegram Web App
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // Hardcoded Crypto, Web3, and Tech Questions
+        const triviaQuestions = [
+            {
+                category: "Crypto",
+                question: "Who is credited with creating Bitcoin in 2009?",
+                options: ["Vitalik Buterin", "Satoshi Nakamoto", "Charles Hoskinson", "Elon Musk"],
+                correct: 1
+            },
+            {
+                category: "Web3",
+                question: "What does 'DeFi' stand for in the blockchain space?",
+                options: ["Definitive Finance", "Decentralized File", "Decentralized Finance", "Deferred Interest"],
+                correct: 2
+            },
+            {
+                category: "Tech",
+                question: "Which programming language is natively used to write Ethereum smart contracts?",
+                options: ["Python", "Solidity", "Rust", "C++"],
+                correct: 1
+            },
+            {
+                category: "Crypto",
+                question: "What mechanism does Ethereum currently use to validate transactions?",
+                options: ["Proof of Work", "Proof of Authority", "Proof of History", "Proof of Stake"],
+                correct: 3
+            },
+            {
+                category: "Web3",
+                question: "What type of token is unique and cannot be replaced by another identical item?",
+                options: ["Stablecoin", "NFT", "Governance Token", "Utility Token"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= triviaQuestions.length) {
+                showResults();
+                return;
+            }
+
+            const currentData = triviaQuestions[currentQuestionIndex];
+            
+            // Update UI elements
+            document.getElementById('categoryTitle').innerText = currentData.category;
+            document.getElementById('questionText').innerText = currentData.question;
+            document.getElementById('scoreDisplay').innerText = `Score: ${score}`;
+            
+            // Progress bar mapping
+            const progressPercent = (currentQuestionIndex / triviaQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+            // Clear and render option buttons
+            const optionsContainer = document.getElementById('optionsList');
+            optionsContainer.innerHTML = '';
+
+            currentData.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.innerText = option;
+                button.onclick = () => checkAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedIndex) {
+            const currentData = triviaQuestions[currentQuestionIndex];
+            
+            if (selectedIndex === currentData.correct) {
+                score++;
+                tg.HapticFeedback.notificationOccurred('success');
+            } else {
